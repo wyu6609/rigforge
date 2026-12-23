@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { DIMM_KEY_MM } from "./memory";
 import { mmToUnits, motherboardLayout } from "../../data/catalog";
 
 // Layout estimates in board-local mm; not measured mounting coordinates.
@@ -23,6 +24,7 @@ export function createMotherboard(box: (w:number,h:number,d:number,color:number)
   for(const [i,[x,,z]] of motherboardLayout.dimms.entries()){
     add("DIMM "+(i+1),7,8,137,x,4,z,black);
     add("DIMM channel",2,1,128,x,8,z,0x555b64);
+    add("DIMM key",2,2,3,x,9,z+DIMM_KEY_MM,gray);
     for(const end of [-1,1]) add("DIMM latch",8,10,6,x,5,z+end*66,gray);
   }
   for(const [i,[x,,z]] of motherboardLayout.pcie.entries()){
@@ -31,9 +33,9 @@ export function createMotherboard(box: (w:number,h:number,d:number,color:number)
     add("PCIe channel",length-5,1,3,x,9,z,black);
   }
   for(const [i,[x,,z]] of motherboardLayout.m2.entries()){
-    add("M.2 connector "+(i+1),22,4,5,x-38,2,z,black);
-    add("M.2 heatsink "+(i+1),82,4,17,x+4,2,z,gray);
-    add("M.2 retention detail",3,2,3,x+43,5,z,metal);
+    add("M.2 connector "+(i+1),5,4,22,x-40,2,z,black);
+    if(i!==0) add("M.2 heatsink "+(i+1),82,4,17,x+4,2,z,gray);
+    add("M.2 retention detail",3,2,3,x+40,5,z,metal);
   }
   add("VRM heatsink top",104,20,28,-38,10,-135,gray);
   add("VRM heatsink side",25,23,95,-88,11.5,-78,gray);
