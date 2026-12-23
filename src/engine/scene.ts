@@ -1,3 +1,4 @@
+import {INSTALL_DURATION,memoryPose,ssdPose,coolerPose} from "./installation";
 import {createChassis,createPsu,BOARD_SEATED_Y,PSU_ANCHOR} from "./models/chassis";
 import { createGpu } from "./models/gpu";
 import { createCooler, COOLER_CONTACT_Y } from "./models/cooler";
@@ -65,6 +66,7 @@ export function mountScene(
     scene.add(board);
     const retention=createRetention(box); retention.root.position.set(...vectorToUnits(motherboardLayout.socket)); board.add(retention.root);
     let cpuProgress=0;
+    const progress=[0,0,0,0];
     let previousFrameTime=performance.now();
     const dims = [
       [0.55, 0.1, 0.55],
@@ -151,6 +153,24 @@ export function mountScene(
           return;
         }
         const p = positions[i];
+        if(i>=1&&i<=3){
+          const goal=i<target?1:0;
+          progress[i]+=Math.sign(goal-progress[i])*Math.min(Math.abs(goal-progress[i]),elapsed/INSTALL_DURATION);
+          if(progress[i]!==goal)settled=false;
+          const q=progress[i];
+          m.visible=i<=target||q>0;
+          if(i===1){
+            const pose=memoryPose(q);m.position.y=p[1]+pose.height;
+            m.getObjectByName("DIMM A2 module")!.position.y=pose.a;
+            m.getObjectByName("DIMM B2 module")!.position.y=pose.b;
+          }else if(i===2){
+            const pose=ssdPose(q);m.position.set(p[0]+pose.x,p[1]+pose.y,p[2]);m.rotation.z=pose.angle;
+          }else{
+            const pose=coolerPose(q);m.position.y=p[1]+pose.height;
+            m.children.filter(c=>c.name==="Spring screw").forEach(c=>{c.position.y=.10+.04*(1-pose.screw);c.rotation.y=pose.screw*4*Math.PI;});
+          }
+          return;
+        }
         move(m,p[1]+(i<target?0:4+i*.15));
         m.visible = i <= target;
       });

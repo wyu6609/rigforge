@@ -1,0 +1,4 @@
+# Component installation paths
+CPU retention sequence preserved. RAM descends then seats A2/B2 sequentially. SSD approaches at 30 degrees, translates into the modeled connector and rotates around its contact edge. Cooler lowers then simulates screw tightening. All paths reversible and elapsed-time based; scene settlement locks the UI. Existing cooler test now establishes installed RAM before lowering cooler, matching the UI sequence; clearance assertion unchanged. 8 unit / 16 browser tests, build and diff check passed. Three final pose screenshots inspected. Full swept-volume collision testing and intermediate visual evidence remain outstanding; reset may move multiple parts concurrently. Geometry is schematic, not a physical installation guide.
+
+Controlled intermediate poses inspected: A2 seated/B2 elevated, SSD at 30 degrees, cooler above socket. These are sampled visual checks, not a full collision sweep. Targeted installation tests 3/3 passed.
