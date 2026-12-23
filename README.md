@@ -69,3 +69,8 @@ Use GitHub issues for stories, parent issues for epics, feature branches and pul
  - [ ] #25
  - [ ] #26
  - [ ] #27
+
+## Delivery gates
+P0 release-critical; P1 MVP polish; P2 post-MVP. Follow native dependencies. Definition of done: acceptance criteria, tests, build, visual evidence, documented limitations and reviewed PR. Complete v0.1 MVP before epic #23.
+
+Public project: https://github.com/users/wyu6609/projects/1
