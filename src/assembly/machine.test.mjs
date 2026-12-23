@@ -22,3 +22,26 @@ test('reset interrupts transition and rejects stale completion',()=>{
  assert.equal(send(r,'next'),r);assert.equal(send(r,'reset'),r);
  assert.equal(settle(r).phase,'idle');
 });
+test('all reachable phases and counts preserve invariants',()=>{
+ const queue=[initialAssembly],seen=new Set();
+ while(queue.length){
+  const s=queue.shift(),key=s.count+':'+s.phase;
+  if(seen.has(key))continue;seen.add(key);
+  for(const e of [{type:'next'},{type:'back'},{type:'reset'},{type:'settled',revision:s.revision},{type:'settled',revision:s.revision-1}]){
+   const n=transition(s,e);
+   assert.ok(Number.isInteger(n.count)&&n.count>=0&&n.count<=7);
+   assert.ok(n.revision>=s.revision);
+   if(e.type==='settled'&&e.revision!==s.revision)assert.equal(n,s);
+   if(s.phase!=='idle'&&['next','back'].includes(e.type))assert.equal(n,s);
+   if(e.type==='reset')assert.equal(n.count,0);
+   queue.push(n);
+  }
+ }
+ assert.equal(seen.size,23);
+});
+test('duplicate settlement is idempotent and cannot unlock later transition',()=>{
+ const a=send(initialAssembly,'next'),b=settle(a),c=send(b,'next');
+ assert.equal(settle(b),b);
+ assert.equal(transition(c,{type:'settled',revision:a.revision}),c);
+ assert.equal(settle(c).phase,'idle');
+});

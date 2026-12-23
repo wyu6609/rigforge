@@ -69,7 +69,7 @@ export default function App() {
           </section>
           <label className="option"><input type="checkbox" checked={autoFocus} onChange={e=>setAutoFocus(e.target.checked)}/> Auto focus</label>
           <label className="option"><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> Reduced motion</label>
-          <button onClick={()=>{focusRequest.current++;cameraOptions.current={...cameraOptions.current,revision:focusRequest.current};}}>Focus current step</button>
+          <button disabled={!!sceneError} onClick={()=>{focusRequest.current++;cameraOptions.current={...cameraOptions.current,revision:focusRequest.current};}}>Focus current step</button>
           <progress aria-label="Assembly progress" max={steps.length} value={count} />
           <p>
             {count} / {steps.length} steps
@@ -84,7 +84,7 @@ export default function App() {
             Disassemble
           </button>
           <button disabled={!!sceneError || count===0} onClick={() => dispatch({type:"reset"})}>Reset</button>
-          <p role="status" aria-live="polite">{busy ? phase==="resetting"?"Resetting…":phase==="installing"?"Installing…":"Removing…" : "Ready"}</p>
+          <p role="status" aria-live="polite">{sceneError ? "3D unavailable" : busy ? phase==="resetting"?"Resetting…":phase==="installing"?"Installing…":"Removing…" : "Ready"}</p>
           <ol>
             {steps.map((s, i) => (
               <li key={s} aria-current={i===active?"step":undefined}>

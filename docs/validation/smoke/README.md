@@ -1,0 +1,2 @@
+# Smoke coverage
+10 unit tests, 27 development browser tests, 2 compiled preview smoke tests. Local full run passed. State graph covers 23 reachable count/phase pairs, stale and duplicate settlement. Compiled preview served under /rigforge/; two complete cycles, reverse/reset and no console/page errors. Simulated WebGL startup failure disables all motion controls and reports unavailable. Both CI and Pages now gate on compiled smoke tests. Chromium only; runtime context loss, physical devices and exhaustive hardware collision testing remain outside this ticket.
