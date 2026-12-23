@@ -16,7 +16,7 @@ npm install
 npm run dev
 npm run build
 npm test
-````
+```
 
 ## MVP roadmap
 1. Foundation: React, TypeScript, Vite, Three.js, orbit controls and responsive layout.
@@ -35,3 +35,37 @@ Initial scaffold uses schematic primitives, not faithful product meshes. Wiring 
 
 ## Workflow
 Use GitHub issues for stories, parent issues for epics, feature branches and pull requests with acceptance criteria. Run tests and build before merging.
+
+## Tracked implementation plan
+
+### MVP: Foundation (#1)
+ - [ ] #2
+ - [ ] #3
+ - [ ] #4
+
+### MVP: Hardware modeling (#5)
+ - [ ] #6
+ - [ ] #7
+ - [ ] #8
+ - [ ] #9
+ - [ ] #10
+ - [ ] #11
+
+### MVP: Assembly animation (#12)
+ - [ ] #13
+ - [ ] #14
+ - [ ] #15
+ - [ ] #16
+ - [ ] #17
+
+### MVP: Validation and release (#18)
+ - [ ] #19
+ - [ ] #20
+ - [ ] #21
+ - [ ] #22
+
+### Post-MVP: Future customization (#23)
+ - [ ] #24
+ - [ ] #25
+ - [ ] #26
+ - [ ] #27
