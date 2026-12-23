@@ -1,5 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('manual orientation and distance gate, seven snaps and guided mode',async({page})=>{
+ // Seven steps with 42+ UI actions and software WebGL on shared CI runners.
+ test.setTimeout(60000);
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  const mode=page.getByRole('checkbox',{name:'Manual placement'}),next=page.getByRole('button',{name:'Assemble next'}),snap=page.getByRole('button',{name:'Snap component'}),progress=page.locator('progress');
  await mode.check();await expect(next).toBeDisabled();await snap.click();await expect(progress).toHaveAttribute('value','0');
