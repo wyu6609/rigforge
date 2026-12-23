@@ -1,0 +1,3 @@
+# Motherboard MVP validation
+Local Chromium captures: top, close and isometric. PCB footprint 244 x 305 mm; socket, four DIMMs, five PCIe slots and four M.2 connectors modeled. Layout and heights are approximate, not measured. Visual inspection confirms recognizable board topology, but simplified heatsinks, connector shapes, mounting coordinates and missing silkscreen remain. Official reference: https://www.asus.com/us/motherboards-components/motherboards/tuf-gaming/tuf-gaming-z790-plus-wifi-d4/
+Tests: 5 unit and 6 browser passed; build passed. Board carries installed components and reverses; one board instance. Screenshots are local, not production.
