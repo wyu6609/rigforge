@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { catalog, mmToUnits, unitsToMm, vectorToUnits } from "./catalog.ts";
+import {
+  catalog,
+  inventory,
+  mmToUnits,
+  unitsToMm,
+  vectorToUnits,
+} from "./catalog.ts";
 import { steps } from "../assembly/sequence.mjs";
 test("millimeter scale and signed coordinates round trip", () => {
   assert.equal(mmToUnits(305), 3.05);
@@ -39,5 +45,17 @@ test("dimensions and anchors never silently fabricate unknown measurements", () 
   assert.deepEqual(
     catalog.find((p) => p.id === "cooler").dimensionsMm,
     [150, 168, 152],
+  );
+});
+
+test("inventory preserves seven assembly steps and explicit unknown variants", () => {
+  assert.equal(inventory.ram.quantity, 2);
+  assert.equal(inventory.storage.length, 4);
+  assert.equal(inventory.gpu.exactModel, null);
+  assert.equal(inventory.psu.exactModel, null);
+  assert.equal(inventory.chassis.exactModel, null);
+  assert.deepEqual(
+    catalog.find((p) => p.id === "ssd").dimensionsMm,
+    inventory.storage[0].dimensionsMm,
   );
 });
