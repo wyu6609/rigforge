@@ -1,3 +1,4 @@
+import { createCooler, COOLER_CONTACT_Y } from "./models/cooler";
 import { createMemory, createSsd } from "./models/memory";
 import { motherboardLayout, vectorToUnits, mmToUnits } from "../data/catalog";
 import { createCpu, createRetention, cpuPose } from "./models/cpu";
@@ -75,13 +76,13 @@ export function mountScene(
       [-.35, .10, -.82],
       [0, .075, 0],
       [mmToUnits(motherboardLayout.m2[0][0]), .04, mmToUnits(motherboardLayout.m2[0][2])],
-      [-.35, .55, -.82],
+      [mmToUnits(motherboardLayout.socket[0]), COOLER_CONTACT_Y, mmToUnits(motherboardLayout.socket[2])],
       [0, 0.2, 0],
       [-1.5, 0.5, -1],
       [0, 0.65, 1],
     ];
     const parts = dims.map((d, i) => {
-      const m = i === 4 ? board : i === 0 ? createCpu(box,g=>geo.push(g)) : i===1 ? createMemory(box) : i===2 ? createSsd(box,g=>geo.push(g)) : box(
+      const m = i === 4 ? board : i === 0 ? createCpu(box,g=>geo.push(g)) : i===1 ? createMemory(box) : i===2 ? createSsd(box,g=>geo.push(g)) : i===3 ? createCooler(box,g=>geo.push(g)) : box(
         d[0],
         d[1],
         d[2],
