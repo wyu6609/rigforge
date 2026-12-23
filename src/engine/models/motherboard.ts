@@ -22,15 +22,20 @@ export function createMotherboard(box: (w:number,h:number,d:number,color:number)
   add("Socket contact field",37.5,1,45,sx,4.5,sz,0x8e7848);
   for(let i=0;i<12;i++) for(let j=0;j<14;j++) add("Socket contact detail",.8,.3,.8,sx-15+i*2.7,5.2,sz-18+j*2.7,gold);
   for(const [i,[x,,z]] of motherboardLayout.dimms.entries()){
-    add("DIMM "+(i+1),7,8,137,x,4,z,black);
-    add("DIMM channel",2,1,128,x,8,z,0x555b64);
+    // Open channel: contact edge enters between rails rather than intersecting a solid slot.
+    const dimm=new THREE.Group();dimm.name="DIMM "+(i+1);dimm.position.set(mmToUnits(x),mmToUnits(4),mmToUnits(z));group.add(dimm);
+    const rail=add("DIMM side rail",2.5,8,137,x-2.25,4,z,black);dimm.attach(rail);
+    add("DIMM side rail",2.5,8,137,x+2.25,4,z,black);
+    add("DIMM channel floor",2,1,128,x,.5,z,0x555b64);
     add("DIMM key",2,2,3,x,9,z+DIMM_KEY_MM,gray);
     for(const end of [-1,1]) add("DIMM latch",8,10,6,x,5,z+end*66,gray);
   }
   for(const [i,[x,,z]] of motherboardLayout.pcie.entries()){
     const length=i===0||i===2||i===4?89:25;
-    add("PCIe slot "+(i+1),length,9,8,x,4.5,z,i===0?metal:black);
-    add("PCIe channel",length-5,1,3,x,9,z,black);
+    const slot=new THREE.Group();slot.name="PCIe slot "+(i+1);slot.position.set(mmToUnits(x),mmToUnits(4.5),mmToUnits(z));group.add(slot);
+    const rail=add("PCIe side rail",length,9,2.5,x,4.5,z-2.75,i===0?metal:black);slot.attach(rail);
+    add("PCIe side rail",length,9,2.5,x,4.5,z+2.75,i===0?metal:black);
+    add("PCIe channel floor",length-5,1,3,x,.5,z,black);
   }
   for(const [i,[x,,z]] of motherboardLayout.m2.entries()){
     add("M.2 connector "+(i+1),5,4,22,x-40,2,z,black);
@@ -47,7 +52,9 @@ export function createMotherboard(box: (w:number,h:number,d:number,color:number)
   add("ATX 24 pin",10,12,52,112,6,-64,black);
   for(let i=0;i<12;i++) for(const x of [110,114]) add("ATX pin recess",2,1,2,x,12,-86+i*4,0x666a70);
   add("EPS power",20,10,10,-62,5,-145,black);
-  add("EPS auxiliary",10,10,10,-44,5,-145,black);
+  add("EPS auxiliary",16,10,10,-42,5,-145,black);
+  for(let i=0;i<4;i++)add("SATA port",10,7,12,116,3.5,35+i*15,black);
+  for(const [x,z] of [[-15,-145],[8,-145],[105,-145],[-85,145],[-20,145],[80,145]])add("Fan or pump header",8,4,3,x,2,z,black);
   for(const [x,,z] of motherboardLayout.holes){
     const pad=add("Mounting ring",6,.4,6,x,.2,z,metal);
     const ring=new THREE.RingGeometry(.017,.03,24); ring.rotateX(-Math.PI/2); ownGeometry(ring); pad.geometry=ring;
