@@ -1,3 +1,4 @@
+import { createCpu, createRetention, cpuPose } from "./models/cpu";
 import { createMotherboard } from "./models/motherboard";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -56,6 +57,8 @@ export function mountScene(
     board.position.y = 0.65;
     board.userData.role = "motherboard";
     scene.add(board);
+    const retention=createRetention(box); retention.root.position.set(-.35,0,-.82); board.add(retention.root);
+    let cpuProgress=0;
     const dims = [
       [0.55, 0.1, 0.55],
       [0.12, 0.5, 1.1],
@@ -75,7 +78,7 @@ export function mountScene(
       [0, 0.65, 1],
     ];
     const parts = dims.map((d, i) => {
-      const m = i === 4 ? board : box(
+      const m = i === 4 ? board : i === 0 ? createCpu(box) : box(
         d[0],
         d[1],
         d[2],
@@ -114,6 +117,16 @@ export function mountScene(
           // Single board is the workbench until motherboard step; then lower into chassis.
           const destination = getTarget() > 4 ? .22 : .65;
           m.position.y += (destination - m.position.y)*.075;
+          return;
+        }
+        if(i===0) {
+          const goal=getTarget()>0?1:0;
+          cpuProgress += Math.sign(goal-cpuProgress)*Math.min(Math.abs(goal-cpuProgress),.018);
+          const pose=cpuPose(cpuProgress);
+          m.position.set(-.35,pose.height,-.82);
+          m.visible=true;
+          retention.bracket.rotation.x=pose.bracket;
+          retention.lever.rotation.x=pose.lever;
           return;
         }
         const p = positions[i];
