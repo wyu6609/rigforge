@@ -16,3 +16,16 @@ export function ssdPose(p:number){
 export function coolerPose(p:number){
  return {height:4.45*(1-ease(ramp(p,0,.82))),screw:ease(ramp(p,.82,1))};
 }
+
+// Offsets from the existing mounting anchors. The open horizontal chassis
+// permits top-down insertion; align horizontally before lowering.
+export const CHASSIS_INSTALL_DURATION=800;
+export function boardPose(p:number){
+ return {x:0,y:.43*(1-ease(ramp(p,0,1))),z:0};
+}
+export function psuPose(p:number){
+ return {x:0,y:4.75*(1-ease(ramp(p,.25,1))),z:.08*(1-ease(ramp(p,0,.25)))};
+}
+export function gpuPose(p:number){
+ return {x:.04*(1-ease(ramp(p,0,.25))),y:4.9*(1-ease(ramp(p,.25,1))),z:0};
+}

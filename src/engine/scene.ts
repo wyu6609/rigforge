@@ -1,4 +1,4 @@
-import {INSTALL_DURATION,memoryPose,ssdPose,coolerPose} from "./installation";
+import {INSTALL_DURATION,memoryPose,ssdPose,coolerPose,CHASSIS_INSTALL_DURATION,boardPose,psuPose,gpuPose} from "./installation";
 import {createChassis,createPsu,BOARD_SEATED_Y,PSU_ANCHOR} from "./models/chassis";
 import { createGpu } from "./models/gpu";
 import { createCooler, COOLER_CONTACT_Y } from "./models/cooler";
@@ -66,7 +66,7 @@ export function mountScene(
     scene.add(board);
     const retention=createRetention(box); retention.root.position.set(...vectorToUnits(motherboardLayout.socket)); board.add(retention.root);
     let cpuProgress=0;
-    const progress=[0,0,0,0];
+    const progress=[0,0,0,0,0,0,0];
     let previousFrameTime=performance.now();
     const dims = [
       [0.55, 0.1, 0.55],
@@ -123,21 +123,21 @@ export function mountScene(
       frame = requestAnimationFrame(loop);
       const now=performance.now();
       const elapsed=Math.max(0,now-previousFrameTime);
-      const blend=1-Math.exp(-elapsed/180);
       previousFrameTime=now;
       const target=getTarget();
       let settled=true;
-      const move=(m:THREE.Object3D,destination:number)=>{
-        m.position.y+=(destination-m.position.y)*blend;
-        if(Math.abs(destination-m.position.y)<=.005)m.position.y=destination;
-        else settled=false;
+      const advancePose=(i:number,duration:number)=>{
+        const goal=i<target?1:0;
+        progress[i]+=Math.sign(goal-progress[i])*Math.min(Math.abs(goal-progress[i]),elapsed/duration);
+        if(progress[i]!==goal)settled=false;
+        return progress[i];
       };
       parts.forEach((m, i) => {
         if (i === 4) {
-          // Single board is the workbench until motherboard step; then lower into chassis.
-          const destination = target > 4 ? BOARD_SEATED_Y : .65;
+          const q=advancePose(i,CHASSIS_INSTALL_DURATION);
+          const pose=boardPose(q);
+          m.position.set(pose.x,BOARD_SEATED_Y+pose.y,pose.z);
           chassis.frame.visible=target>4;
-          move(m,destination);
           return;
         }
         if(i===0) {
@@ -154,10 +154,7 @@ export function mountScene(
         }
         const p = positions[i];
         if(i>=1&&i<=3){
-          const goal=i<target?1:0;
-          progress[i]+=Math.sign(goal-progress[i])*Math.min(Math.abs(goal-progress[i]),elapsed/INSTALL_DURATION);
-          if(progress[i]!==goal)settled=false;
-          const q=progress[i];
+          const q=advancePose(i,INSTALL_DURATION);
           m.visible=i<=target||q>0;
           if(i===1){
             const pose=memoryPose(q);m.position.y=p[1]+pose.height;
@@ -171,8 +168,10 @@ export function mountScene(
           }
           return;
         }
-        move(m,p[1]+(i<target?0:4+i*.15));
-        m.visible = i <= target;
+        const q=advancePose(i,CHASSIS_INSTALL_DURATION);
+        const pose=i===5?psuPose(q):gpuPose(q);
+        m.position.set(p[0]+pose.x,p[1]+pose.y,p[2]+pose.z);
+        m.visible=i<=target||q>0;
       });
       controls.update();
       inspect?.(scene, camera);
