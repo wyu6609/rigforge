@@ -1,0 +1,1 @@
+export const steps: string[];export function advance(n:number):number;export function retreat(n:number):number;

@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {steps,advance,retreat} from './sequence.mjs';test('bounded assembly sequence',()=>{assert.equal(advance(0),1);assert.equal(advance(steps.length),steps.length);assert.equal(retreat(0),0);assert.equal(retreat(3),2)});

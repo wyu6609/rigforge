@@ -1,0 +1,2 @@
+# Agent instructions
+Keep MVP scope fixed. Separate hardware metadata, scene models and assembly logic. Use millimeters as source dimensions and convert consistently to scene units. Verify real hardware geometry against manuals; label placeholders. Do not claim physical accuracy without validation. Add tests for assembly state transitions. Link changes to issues; run npm test and npm run build. Do not commit secrets or generated dist files.
