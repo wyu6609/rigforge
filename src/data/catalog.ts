@@ -47,6 +47,16 @@ const origin = (id: string): Anchor => ({
   status: "provisional",
   source: null,
 });
+export const motherboardLayout = {
+  socket: [-35, 0, -82] as Vec3,
+  dimms: [29, 40, 51, 62].map(x => [x, 0, -74]),
+  pcie: [-2, 30, 62, 94, 126].map(z => [-35, 0, z]),
+  m2: [-22, 47, 79, 111].map(z => [-12, 0, z]),
+  holes: [-112, 0, 112].flatMap(x => [-142, 0, 142].map(z => [x,0,z])),
+} as const;
+
+
+const estimated = (id: string, positionMm: Vec3): Anchor => ({id,positionMm,normal:[0,1,0],status:"provisional",source:asus});
 export const catalog = [
   {
     id: "cpu",
@@ -88,12 +98,12 @@ export const catalog = [
     status: "provisional",
     source: asus,
     anchors: [
-      pending("cpu-socket", asus),
-      pending("dimm-a2", asus),
-      pending("dimm-b2", asus),
-      pending("m2", asus),
-      pending("pcie-x16", asus),
-      pending("case-standoffs", asus),
+      estimated("cpu-socket", motherboardLayout.socket),
+      estimated("dimm-a2", [40,0,-74]),
+      estimated("dimm-b2", [62,0,-74]),
+      estimated("m2", [-12,0,-22]),
+      estimated("pcie-x16", [-35,0,-2]),
+      ...motherboardLayout.holes.map(([x,y,z],i)=>estimated("case-standoff-"+i,[x,y,z])),
     ],
   },
   {

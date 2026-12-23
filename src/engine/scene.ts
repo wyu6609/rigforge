@@ -1,14 +1,16 @@
+import { createMotherboard } from "./models/motherboard";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 export function mountScene(
   el: HTMLDivElement,
   getTarget: () => number,
+  inspect?: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => void,
 ): () => void {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#111827");
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  camera.position.set(7, 6, 9);
+  camera.position.set(3.8, 4.6, 5.2);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const cleanup: Array<() => void> = [];
@@ -50,8 +52,9 @@ export function mountScene(
     }
     const base = box(4, 0.15, 3, 0x374151);
     scene.add(base);
-    const board = box(3, 0.12, 2.4, 0x244c40);
-    board.position.y = 0.22;
+    const board = createMotherboard(box, g => geo.push(g));
+    board.position.y = 0.65;
+    board.userData.role = "motherboard";
     scene.add(board);
     const dims = [
       [0.55, 0.1, 0.55],
@@ -63,16 +66,16 @@ export function mountScene(
       [1.8, 0.5, 0.35],
     ];
     const positions = [
-      [0, 0.34, 0],
-      [0.85, 0.53, 0],
-      [-0.7, 0.34, 0.6],
-      [0, 0.85, 0],
+      [-.35, .10, -.82],
+      [.40, .33, -.74],
+      [-.12, .08, -.22],
+      [-.35, .55, -.82],
       [0, 0.2, 0],
       [-1.5, 0.5, -1],
       [0, 0.65, 1],
     ];
     const parts = dims.map((d, i) => {
-      const m = box(
+      const m = i === 4 ? board : box(
         d[0],
         d[1],
         d[2],
@@ -80,12 +83,14 @@ export function mountScene(
           i
         ],
       );
+      if (i === 4) return m;
       m.position.set(
         positions[i][0],
         positions[i][1] + 4 + i * 0.15,
         positions[i][2],
       );
-      scene.add(m);
+      if(i<4) board.add(m); else scene.add(m);
+      m.name = "assembly-part-"+i;
       return m;
     });
     const resize = () => {
@@ -105,13 +110,19 @@ export function mountScene(
       if (disposed) return;
       frame = requestAnimationFrame(loop);
       parts.forEach((m, i) => {
+        if (i === 4) {
+          // Single board is the workbench until motherboard step; then lower into chassis.
+          const destination = getTarget() > 4 ? .22 : .65;
+          m.position.y += (destination - m.position.y)*.075;
+          return;
+        }
         const p = positions[i];
         m.position.y +=
           (p[1] + (i < getTarget() ? 0 : 4 + i * 0.15) - m.position.y) * 0.075;
-        m.visible =
-          i < getTarget() || i === getTarget() || m.position.y < p[1] + 3.9;
+        m.visible = i <= getTarget();
       });
       controls.update();
+      inspect?.(scene, camera);
       renderer.render(scene, camera);
     };
     loop();
