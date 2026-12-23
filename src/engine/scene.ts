@@ -1,4 +1,5 @@
-import { motherboardLayout, vectorToUnits } from "../data/catalog";
+import { createMemory, createSsd } from "./models/memory";
+import { motherboardLayout, vectorToUnits, mmToUnits } from "../data/catalog";
 import { createCpu, createRetention, cpuPose } from "./models/cpu";
 import { createMotherboard } from "./models/motherboard";
 import * as THREE from "three";
@@ -72,15 +73,15 @@ export function mountScene(
     ];
     const positions = [
       [-.35, .10, -.82],
-      [.40, .33, -.74],
-      [-.12, .08, -.22],
+      [0, .075, 0],
+      [mmToUnits(motherboardLayout.m2[0][0]), .04, mmToUnits(motherboardLayout.m2[0][2])],
       [-.35, .55, -.82],
       [0, 0.2, 0],
       [-1.5, 0.5, -1],
       [0, 0.65, 1],
     ];
     const parts = dims.map((d, i) => {
-      const m = i === 4 ? board : i === 0 ? createCpu(box,g=>geo.push(g)) : box(
+      const m = i === 4 ? board : i === 0 ? createCpu(box,g=>geo.push(g)) : i===1 ? createMemory(box) : i===2 ? createSsd(box,g=>geo.push(g)) : box(
         d[0],
         d[1],
         d[2],
