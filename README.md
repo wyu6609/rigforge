@@ -1,78 +1,58 @@
 # RigForge
 
-A browser-based educational PC assembly simulator inspired by WILL-PC. MVP: one fixed build, one click per component, animated installation at real-world scale. No customization, drag-and-drop, physics or electrical simulation yet.
+A browser-based educational PC assembly simulator inspired by WILL-PC. Version 0.1.0 is a fixed-build schematic MVP, not a certified hardware installation guide.
+
+[Launch RigForge](https://wyu6609.github.io/rigforge/) · [Release notes](CHANGELOG.md) · [Project board](https://github.com/users/wyu6609/projects/1)
+
+![Completed schematic build](docs/validation/completion/completion-desktop.png)
+
+## Features
+- Seven reversible installation steps: CPU, RAM, SSD, cooler, motherboard, PSU and GPU.
+- Procedural Three.js models, shared mounting anchors and phased installation animations.
+- State machine prevents overlapping user-triggered transitions; reset interrupts motion.
+- Contextual instructions, automatic camera focus, manual orbit and keyboard camera controls.
+- Responsive touch controls, reduced-motion mode and static wiring overview.
+- Unit, browser regression and compiled-production smoke tests in CI and Pages deployment.
 
 ## Reference build
-- Intel Core i7-13700K
-- ASUS TUF GAMING Z790-PLUS WIFI D4
-- NVIDIA RTX 5080 (exact board variant TBD)
-- G.Skill Ripjaws V 32 GB DDR4-4000 CL18 (2 x 16 GB)
-- Noctua NH-D15 G2 (verify mounting hardware)
-- SSD, PSU and chassis: exact models TBD; generic placeholders initially.
+| Component | Reference |
+|---|---|
+| CPU | Intel Core i7-13700K |
+| Motherboard | ASUS TUF GAMING Z790-PLUS WIFI D4 |
+| RAM | G.Skill Ripjaws V 32 GB DDR4-4000 CL18 |
+| SSD | Samsung 990 EVO Plus 1 TB |
+| Cooler | Noctua NH-D15 G2 |
+| GPU | RTX 5080 generic placeholder; exact retail SKU unknown |
+| PSU / chassis | Generic ATX placeholders |
 
 ## Run locally
+Node.js 24 recommended.
 ```sh
-npm install
+npm ci
 npm run dev
-npm run build
-npm test
 ```
 
-## MVP roadmap
-1. Foundation: React, TypeScript, Vite, Three.js, orbit controls and responsive layout.
-2. Hardware: dimensioned meshes, socket and mounting anchors, reference photographs and manufacturer manuals.
-3. Assembly: CPU, RAM, SSD, cooler, motherboard, PSU, GPU, wiring overview. One click advances one step; reverse/reset supported. Camera focuses on the active part.
-4. Quality: validate alignment, prevent overlapping animations, test sequence, keyboard/mobile controls, deploy via GitHub Pages.
+## Validate
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+npm run test:smoke
+```
+On Linux CI use `npx playwright install --with-deps chromium`. Smoke tests run against the compiled preview under /rigforge/.
 
-## Future releases
-- v0.2: manual placement and orientation validation
-- v0.3: hardware customization and compatibility rules
-- v0.4: cables, POST, BIOS and Windows setup simulation
-- v0.5: airflow and illustrative thermal simulation
+## Architecture
+React and TypeScript UI, pure assembly transition reducer, procedural Three.js scene and normalized animation paths, typed hardware catalog, Vite build, GitHub Actions and Pages. No backend service is required.
 
-## Current limitations
-Initial scaffold uses schematic primitives, not faithful product meshes. Wiring is not simulated. Physical dimensions and mounting positions must be verified before claiming one-to-one instructional accuracy.
+## Limitations
+Geometry and mounting anchors are schematic; exact physical fit and exhaustive collision clearance are not certified. Cooler mounting preparation is simplified. Reset may move several components concurrently. Wiring is noninteractive; no electrical validation, POST, BIOS or thermal simulation. Browser tests use Chromium and emulated mobile input, not physical-device or formal accessibility certification. Large bundle warning remains.
 
-## Workflow
-Use GitHub issues for stories, parent issues for epics, feature branches and pull requests with acceptance criteria. Run tests and build before merging.
+## Validation and roadmap
+- [Hardware catalog](docs/hardware-catalog.md)
+- [Geometry audit](docs/validation/geometry-audit/README.md)
+- [Accessibility evidence](docs/validation/accessibility/README.md)
+- [Smoke test evidence](docs/validation/smoke/README.md)
+- [MVP release checklist](docs/validation/release/README.md)
 
-## Tracked implementation plan
-
-### MVP: Foundation (#1)
- - [ ] #2
- - [ ] #3
- - [ ] #4
-
-### MVP: Hardware modeling (#5)
- - [ ] #6
- - [ ] #7
- - [ ] #8
- - [ ] #9
- - [ ] #10
- - [ ] #11
-
-### MVP: Assembly animation (#12)
- - [ ] #13
- - [ ] #14
- - [ ] #15
- - [ ] #16
- - [ ] #17
-
-### MVP: Validation and release (#18)
- - [ ] #19
- - [ ] #20
- - [ ] #21
- - [ ] #22
-
-### Post-MVP: Future customization (#23)
- - [ ] #24
- - [ ] #25
- - [ ] #26
- - [ ] #27
-
-## Delivery gates
-P0 release-critical; P1 MVP polish; P2 post-MVP. Follow native dependencies. Definition of done: acceptance criteria, tests, build, visual evidence, documented limitations and reviewed PR. Complete v0.1 MVP before epic #23.
-
-Public project: https://github.com/users/wyu6609/projects/1
-
-See [hardware catalog and coordinate contract](docs/hardware-catalog.md).
+Foundation #1, hardware #5 and assembly #12 are complete. Validation and release #18 is tracked by #19–#22. Future customization #23 (manual placement, compatibility, wiring/POST and BIOS/thermal simulation) remains out of scope for v0.1.
