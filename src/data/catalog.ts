@@ -66,10 +66,11 @@ export const catalog = [
   },
   {
     id: "ssd",
-    name: "M.2 SSD (placeholder)",
-    dimensionsMm: [null, null, null],
-    status: "unknown",
-    source: null,
+    name: "Samsung 990 EVO Plus 1 TB",
+    dimensionsMm: [22.15, 2.38, 80.15],
+    status: "verified",
+    source:
+      "https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908980019.pdf",
     anchors: [pending("edge-connector"), pending("retention")],
   },
   {
@@ -120,3 +121,48 @@ export const catalog = [
     anchors: [pending("motherboard-tray"), pending("psu-bay")],
   },
 ] as const satisfies readonly Part[];
+
+// Inventory is separate from the fixed seven-step assembly sequence.
+export const inventory = {
+  ram: {
+    model: "F4-4000C18-16GVK",
+    quantity: 2,
+    capacityGbEach: 16,
+    ratedMtps: 4000,
+    source:
+      "https://www.gskill.com/specification/165/184/1608538914/F4-4000C18D-32GVK-Specification",
+  },
+  gpu: {
+    family: "NVIDIA GeForce RTX 5080",
+    exactModel: null,
+    vendorHint:
+      "Gigabyte (PCI subsystem vendor 1458; retail variant unconfirmed)",
+  },
+  storage: [
+    {
+      model: "Samsung 990 EVO Plus 1TB",
+      dimensionsMm: [22.15, 2.38, 80.15],
+      source:
+        "https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908980019.pdf",
+    },
+    {
+      model: "WD Green SN350 1TB",
+      dimensionsMm: [22, 2.38, 80],
+      source:
+        "https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-green-ssd/product-brief-wd-green-sn350-nvme-ssd.pdf",
+    },
+    {
+      model: "Samsung 970 EVO Plus 500GB",
+      dimensionsMm: [22.15, 2.38, 80.15],
+      source:
+        "https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_970_EVO_Plus_Data_Sheet_Rev.3.0_10129514071343.pdf",
+    },
+    {
+      model: "Seagate ST2000LX001-1RG174",
+      dimensionsMm: [null, null, null],
+      source: null,
+    },
+  ],
+  psu: { exactModel: null },
+  chassis: { exactModel: null },
+} as const;
