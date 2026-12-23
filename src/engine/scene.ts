@@ -1,3 +1,4 @@
+import {createChassis,createPsu,BOARD_SEATED_Y,PSU_ANCHOR} from "./models/chassis";
 import { createGpu } from "./models/gpu";
 import { createCooler, COOLER_CONTACT_Y } from "./models/cooler";
 import { createMemory, createSsd } from "./models/memory";
@@ -15,7 +16,7 @@ export function mountScene(
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#111827");
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  camera.position.set(3.8, 4.6, 5.2);
+  camera.position.set(4.8, 5.4, 7.0);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const cleanup: Array<() => void> = [];
@@ -55,8 +56,8 @@ export function mountScene(
       mats.push(m);
       return new THREE.Mesh(g, m);
     }
-    const base = box(4, 0.15, 3, 0x374151);
-    scene.add(base);
+    const chassis=createChassis(box,g=>geo.push(g));
+    scene.add(chassis.root);
     const board = createMotherboard(box, g => geo.push(g));
     board.position.y = 0.65;
     board.userData.role = "motherboard";
@@ -79,11 +80,11 @@ export function mountScene(
       [mmToUnits(motherboardLayout.m2[0][0]), .04, mmToUnits(motherboardLayout.m2[0][2])],
       [mmToUnits(motherboardLayout.socket[0]), COOLER_CONTACT_Y, mmToUnits(motherboardLayout.socket[2])],
       [0, 0.2, 0],
-      [-1.5, 0.5, -1],
+      [...PSU_ANCHOR],
       [mmToUnits(motherboardLayout.pcie[0][0]), .09, mmToUnits(motherboardLayout.pcie[0][2])],
     ];
     const parts = dims.map((d, i) => {
-      const m = i === 4 ? board : i === 0 ? createCpu(box,g=>geo.push(g)) : i===1 ? createMemory(box) : i===2 ? createSsd(box,g=>geo.push(g)) : i===3 ? createCooler(box,g=>geo.push(g)) : i===6 ? createGpu(box,g=>geo.push(g)) : box(
+      const m = i === 4 ? board : i === 0 ? createCpu(box,g=>geo.push(g)) : i===1 ? createMemory(box) : i===2 ? createSsd(box,g=>geo.push(g)) : i===3 ? createCooler(box,g=>geo.push(g)) : i===6 ? createGpu(box,g=>geo.push(g)) : i===5 ? createPsu(box,g=>geo.push(g)) : box(
         d[0],
         d[1],
         d[2],
@@ -124,7 +125,8 @@ export function mountScene(
       parts.forEach((m, i) => {
         if (i === 4) {
           // Single board is the workbench until motherboard step; then lower into chassis.
-          const destination = getTarget() > 4 ? .22 : .65;
+          const destination = getTarget() > 4 ? BOARD_SEATED_Y : .65;
+          chassis.frame.visible=getTarget()>4;
           m.position.y += (destination - m.position.y)*blend;
           return;
         }
