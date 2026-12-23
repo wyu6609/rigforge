@@ -12,6 +12,7 @@ export function mountScene(
   el: HTMLDivElement,
   getTarget: () => number,
   inspect?: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => void,
+  onSettled?: (count:number)=>void,
 ): () => void {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#111827");
@@ -122,17 +123,25 @@ export function mountScene(
       const elapsed=Math.max(0,now-previousFrameTime);
       const blend=1-Math.exp(-elapsed/180);
       previousFrameTime=now;
+      const target=getTarget();
+      let settled=true;
+      const move=(m:THREE.Object3D,destination:number)=>{
+        m.position.y+=(destination-m.position.y)*blend;
+        if(Math.abs(destination-m.position.y)<=.005)m.position.y=destination;
+        else settled=false;
+      };
       parts.forEach((m, i) => {
         if (i === 4) {
           // Single board is the workbench until motherboard step; then lower into chassis.
-          const destination = getTarget() > 4 ? BOARD_SEATED_Y : .65;
-          chassis.frame.visible=getTarget()>4;
-          m.position.y += (destination - m.position.y)*blend;
+          const destination = target > 4 ? BOARD_SEATED_Y : .65;
+          chassis.frame.visible=target>4;
+          move(m,destination);
           return;
         }
         if(i===0) {
-          const goal=getTarget()>0?1:0;
+          const goal=target>0?1:0;
           cpuProgress += Math.sign(goal-cpuProgress)*Math.min(Math.abs(goal-cpuProgress),elapsed/1100);
+          if(cpuProgress!==goal)settled=false;
           const pose=cpuPose(cpuProgress);
           const [x,,z]=vectorToUnits(motherboardLayout.socket);
           m.position.set(x,pose.height,z);
@@ -142,13 +151,13 @@ export function mountScene(
           return;
         }
         const p = positions[i];
-        m.position.y +=
-          (p[1] + (i < getTarget() ? 0 : 4 + i * 0.15) - m.position.y) * blend;
-        m.visible = i <= getTarget();
+        move(m,p[1]+(i<target?0:4+i*.15));
+        m.visible = i <= target;
       });
       controls.update();
       inspect?.(scene, camera);
       renderer.render(scene, camera);
+      if(settled)onSettled?.(target);
     };
     loop();
     return dispose;
