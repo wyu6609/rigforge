@@ -36,3 +36,30 @@ test('capture intermediate installation poses',async({page})=>{
  await host.evaluate(el=>el.dataset.count='2');await expect.poll(async()=> (await read()).ssdY).toBeGreaterThan(3);
  expect((await read()).ssdAngle).toBeCloseTo(Math.PI/6);
 });
+test('inspect controlled approach poses',async({page})=>{
+ await page.setViewportSize({width:800,height:600});
+ await page.route('**/approach-check.html',r=>r.fulfill({contentType:'text/html',body:'<html><body></body></html>'}));
+ await page.goto('/approach-check.html');
+ await page.evaluate(async()=>{
+ const scenePath='/src/engine/scene.ts',posePath='/src/engine/installation.ts';
+ const {mountScene}=await import(/* @vite-ignore */ scenePath);
+ const {memoryPose,ssdPose,coolerPose}=await import(/* @vite-ignore */ posePath);
+ const host=document.createElement('div');host.id='approach-check';host.style.cssText='position:fixed;inset:0';document.body.append(host);
+ const dispose=mountScene(host,()=>Number(host.dataset.count||1),(scene:any,camera:any)=>{
+ const board=scene.getObjectByName('ASUS TUF Z790 motherboard'),ssd=board.getObjectByName('assembly-part-2'),ram=board.getObjectByName('assembly-part-1'),cooler=board.getObjectByName('assembly-part-3');
+ const mode=host.dataset.mode;
+ if(mode==='ram'){const p=memoryPose(.75);ram.visible=true;ram.position.y=.075+p.height;ram.getObjectByName('DIMM A2 module').position.y=p.a;ram.getObjectByName('DIMM B2 module').position.y=p.b;}
+ if(mode==='ssd'){const p=ssdPose(.65);ssd.visible=true;ssd.position.set(-.12+p.x,.04+p.y,-.22);ssd.rotation.z=p.angle;}
+ if(mode==='cooler'){const p=coolerPose(.68);cooler.visible=true;cooler.position.y=.0955+p.height;}
+ camera.position.set(2.8,3.6,3.7);camera.lookAt(-.3,1.2,-.6);
+ host.dataset.rendered=mode||'';
+ });
+ window.addEventListener('pagehide',dispose,{once:true});
+ });
+ const host=page.locator('#approach-check');
+ for(const [mode,count] of [['ram','1'],['ssd','2'],['cooler','3']]){
+ await host.evaluate((el,v)=>{el.dataset.count=v[1];el.dataset.mode=v[0];},[mode,count]);
+ await expect(host).toHaveAttribute('data-rendered',mode);await page.waitForTimeout(1300);
+ await host.screenshot({path:'test-results/approach-'+mode+'.png'});
+ }
+});
