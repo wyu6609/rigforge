@@ -1,1 +1,5 @@
-export const hardware=['Intel Core i7-13700K','G.Skill Ripjaws V DDR4-4000','M.2 SSD (placeholder)','Noctua NH-D15 G2','ASUS TUF Z790-PLUS WIFI D4','ATX PSU (placeholder)','NVIDIA RTX 5080'];
+import { catalog } from "./catalog";
+// Assembly sequence is unchanged; chassis is reference-only.
+export const hardware = catalog
+  .filter((part) => part.id !== "chassis")
+  .map((part) => part.name);
