@@ -1,3 +1,5 @@
+import {referenceBuild,type Build} from './assembly/compatibility.mjs';
+import {PostPanel} from './assembly/PostPanel';
 import {Compatibility} from "./assembly/CompatibilityPanel";
 import {initialPlacement,checkPlacement,type Placement} from "./assembly/placement.mjs";
 import {Completion} from "./assembly/Completion";
@@ -8,7 +10,7 @@ import { steps } from "./assembly/sequence.mjs";
 import {initialAssembly, transition, type AssemblyEvent} from "./assembly/machine.mjs";
 import { hardware } from "./data/hardware";
 export default function App() {
-  const [assembly, setAssembly] = useState(initialAssembly);
+  const [build,setBuild]=useState<Build>({...referenceBuild}); const [assembly, setAssembly] = useState(initialAssembly);
   const current = useRef(initialAssembly);
   const {count,phase}=assembly;
   const busy=phase!=="idle";
@@ -111,8 +113,8 @@ export default function App() {
           </ol>
           <small>Placeholder geometry; not an installation guide yet.</small>
         </aside>
-        {!busy && count===steps.length && <Completion/>}
-        <Compatibility/>
+        {!busy && count===steps.length && <><Completion/><div className="completion"><PostPanel build={build}/></div></>}
+        <Compatibility b={build} set={setBuild}/>
       </div>
     </main>
   );
