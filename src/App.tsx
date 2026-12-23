@@ -1,2 +1,70 @@
-import {useState,useEffect,useRef} from 'react';import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {steps,advance,retreat} from './assembly/sequence.mjs';import {hardware} from './data/hardware';
-export default function App(){const [count,setCount]=useState(0);const host=useRef<HTMLDivElement>(null);const target=useRef(0);useEffect(()=>{target.current=count},[count]);useEffect(()=>{const el=host.current!;const scene=new THREE.Scene();scene.background=new THREE.Color('#111827');const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,6,9);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;scene.add(new THREE.HemisphereLight(0xffffff,0x475569,2));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(4,8,5);scene.add(light);const geo:THREE.BufferGeometry[]=[];const mats:THREE.Material[]=[];function box(w:number,h:number,d:number,color:number){const g=new THREE.BoxGeometry(w,h,d);const m=new THREE.MeshStandardMaterial({color});geo.push(g);mats.push(m);return new THREE.Mesh(g,m)}const base=box(4,.15,3,0x374151);scene.add(base);const board=box(3,.12,2.4,0x244c40);board.position.y=.22;scene.add(board);const dims=[[.55,.1,.55],[.12,.5,1.1],[.22,.06,.8],[.9,.9,.9],[3,.12,2.4],[.8,.6,.9],[1.8,.5,.35]];const positions=[[0,.34,0],[.85,.53,0],[-.7,.34,.6],[0,.85,0],[0,.2,0],[-1.5,.5,-1],[0,.65,1]];const parts=dims.map((d,i)=>{const m=box(d[0],d[1],d[2],[0xcbd5e1,0x64748b,0x475569,0xb6bec8,0x244c40,0x1f2937,0x334155][i]);m.position.set(positions[i][0],positions[i][1]+4+i*.15,positions[i][2]);scene.add(m);return m});const resize=()=>{renderer.setSize(el.clientWidth,el.clientHeight);camera.aspect=el.clientWidth/Math.max(1,el.clientHeight);camera.updateProjectionMatrix()};const ro=new ResizeObserver(resize);ro.observe(el);resize();let frame=0;const loop=()=>{frame=requestAnimationFrame(loop);parts.forEach((m,i)=>{const p=positions[i];m.position.y+=(p[1]+(i<target.current?0:4+i*.15)-m.position.y)*.075;m.visible=i<target.current||i===target.current||m.position.y<p[1]+3.9});controls.update();renderer.render(scene,camera)};loop();return()=>{cancelAnimationFrame(frame);ro.disconnect();controls.dispose();geo.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()}},[]);return <main><header><h1>RigForge</h1><p>PC assembly lab · schematic prototype</p></header><div className="layout"><div className="scene" ref={host}/><aside><h2>{count===steps.length?'Assembly complete':steps[count]}</h2><p>{count===steps.length?'All prototype steps completed.':hardware[count]}</p><progress max={steps.length} value={count}/><p>{count} / {steps.length} steps</p><button disabled={count===steps.length} onClick={()=>setCount(advance)}>Assemble next</button><button disabled={!count} onClick={()=>setCount(retreat)}>Disassemble</button><button onClick={()=>setCount(0)}>Reset</button><ol>{steps.map((s,i)=><li key={s}>{i<count?'✓ ':''}{s}</li>)}</ol><small>Placeholder geometry; not an installation guide yet.</small></aside></div></main>}
+import { useState, useEffect, useRef } from "react";
+import { mountScene } from "./engine/scene";
+import { steps, advance, retreat } from "./assembly/sequence.mjs";
+import { hardware } from "./data/hardware";
+export default function App() {
+  const [count, setCount] = useState(0);
+  const [sceneError, setSceneError] = useState<string | null>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const target = useRef(0);
+  useEffect(() => {
+    target.current = count;
+  }, [count]);
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    try {
+      return mountScene(el, () => target.current);
+    } catch (error) {
+      setSceneError(
+        error instanceof Error ? error.message : "Unable to initialize WebGL",
+      );
+    }
+  }, []);
+  return (
+    <main>
+      <header>
+        <h1>RigForge</h1>
+        <p>PC assembly lab · schematic prototype</p>
+      </header>
+      <div className="layout">
+        <div className="scene" ref={host}>
+          {sceneError && (
+            <p role="alert">3D rendering unavailable: {sceneError}</p>
+          )}
+        </div>
+        <aside>
+          <h2>{count === steps.length ? "Assembly complete" : steps[count]}</h2>
+          <p>
+            {count === steps.length
+              ? "All prototype steps completed."
+              : hardware[count]}
+          </p>
+          <progress max={steps.length} value={count} />
+          <p>
+            {count} / {steps.length} steps
+          </p>
+          <button
+            disabled={count === steps.length}
+            onClick={() => setCount(advance)}
+          >
+            Assemble next
+          </button>
+          <button disabled={!count} onClick={() => setCount(retreat)}>
+            Disassemble
+          </button>
+          <button onClick={() => setCount(0)}>Reset</button>
+          <ol>
+            {steps.map((s, i) => (
+              <li key={s}>
+                {i < count ? "✓ " : ""}
+                {s}
+              </li>
+            ))}
+          </ol>
+          <small>Placeholder geometry; not an installation guide yet.</small>
+        </aside>
+      </div>
+    </main>
+  );
+}
