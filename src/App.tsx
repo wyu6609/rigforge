@@ -1,3 +1,4 @@
+import {guidance} from "./assembly/guidance";
 import { useState, useEffect, useRef } from "react";
 import { mountScene } from "./engine/scene";
 import { steps } from "./assembly/sequence.mjs";
@@ -8,6 +9,18 @@ export default function App() {
   const current = useRef(initialAssembly);
   const {count,phase}=assembly;
   const busy=phase!=="idle";
+  const active=phase==="installing"?count-1:count;
+  const [autoFocus,setAutoFocus]=useState(true);
+  const [reduced,setReduced]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const focusRequest=useRef(0);
+  const cameraOptions=useRef({step:0,enabled:true,reduced,revision:0});
+  cameraOptions.current={step:active,enabled:autoFocus,reduced,revision:focusRequest.current};
+  useEffect(()=>{
+    const media=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const change=()=>setReduced(media.matches);
+    media.addEventListener("change",change);
+    return ()=>media.removeEventListener("change",change);
+  },[]);
   const dispatch=(event:AssemblyEvent)=>{
     const next=transition(current.current,event);
     if(next!==current.current){current.current=next;setAssembly(next);}
@@ -20,7 +33,7 @@ export default function App() {
     try {
       return mountScene(el, () => current.current.count, undefined, (count) => {
         if(current.current.count===count) dispatch({type:"settled",revision:current.current.revision});
-      });
+      }, () => cameraOptions.current);
     } catch (error) {
       setSceneError(
         error instanceof Error ? error.message : "Unable to initialize WebGL",
@@ -40,12 +53,19 @@ export default function App() {
           )}
         </div>
         <aside>
-          <h2>{count === steps.length ? "Assembly complete" : steps[count]}</h2>
+          <h2>{active === steps.length ? "Assembly complete" : steps[active]}</h2>
           <p>
-            {count === steps.length
+            {active === steps.length
               ? "All prototype steps completed."
-              : hardware[count]}
+              : hardware[active]}
           </p>
+          <section aria-label="Step guidance">
+            <p><strong>Purpose:</strong> {guidance[active].purpose}</p>
+            <p>{phase==="removing"?"Reverse the installation path.":phase==="resetting"?"Returning components to their starting positions.":guidance[active].instruction}</p>
+          </section>
+          <label className="option"><input type="checkbox" checked={autoFocus} onChange={e=>setAutoFocus(e.target.checked)}/> Auto focus</label>
+          <label className="option"><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> Reduced motion</label>
+          <button onClick={()=>{focusRequest.current++;cameraOptions.current={...cameraOptions.current,revision:focusRequest.current};}}>Focus current step</button>
           <progress max={steps.length} value={count} />
           <p>
             {count} / {steps.length} steps

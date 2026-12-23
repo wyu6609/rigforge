@@ -10,15 +10,22 @@ test('chassis paths align before descent and retain exact anchors',async({page})
  expect(result.aligned[1]).toEqual({x:0,y:4.9,z:0});
  for(const p of result.end)expect(p).toEqual({x:0,y:0,z:0});
 });
-test('capture sequential chassis installation and reverse',async({page})=>{
+test('capture sequential chassis installation',async({page})=>{
  await page.setViewportSize({width:800,height:600});
  await page.goto('/');
- const next=page.getByRole('button',{name:'Assemble next'}),back=page.getByRole('button',{name:'Disassemble'}),status=page.getByRole('status');
+ const next=page.getByRole('button',{name:'Assemble next'}),status=page.getByRole('status');
  for(let i=0;i<4;i++){await next.click();await expect(status).toHaveText('Ready');}
  for(const name of ['board','psu','gpu']){
  await next.click();await expect(status).toHaveText('Ready');
  await page.locator('.scene canvas').screenshot({path:'test-results/chassis-path-'+name+'.png'});
  }
+});
+test('reverse chassis installation with normal motion',async({page})=>{
+ await page.setViewportSize({width:800,height:600});
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const next=page.getByRole('button',{name:'Assemble next'}),back=page.getByRole('button',{name:'Disassemble'}),status=page.getByRole('status');
+ for(let i=0;i<7;i++){await next.click();await expect(status).toHaveText('Ready');}
+ await page.getByRole('checkbox',{name:'Reduced motion'}).uncheck();
  for(let i=6;i>=4;i--){await back.click();await expect(status).toHaveText('Ready');await expect(page.locator('progress')).toHaveAttribute('value',String(i));}
 });
 test('sample actual chassis approach and mounting clearance',async({page})=>{
