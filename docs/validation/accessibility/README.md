@@ -1,0 +1,2 @@
+# Responsive and accessibility validation
+Desktop 1280x800 and touch-emulated Chromium 390x844. Keyboard Tab, arrow orbit and Enter assembly verified; focus indicators, named progress and current-step semantics, 44px buttons, reduced motion and touch tap/reset. Initial full suite 26/27 passed; keyboard test pressed Tab before canvas mounted, corrected by waiting for visibility; targeted 2/2 passed. Screenshots inspected. No screen reader, physical mobile device or formal WCAG audit; pinch/swipe not independently tested.

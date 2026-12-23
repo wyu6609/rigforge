@@ -43,6 +43,27 @@ export function mountScene(
     const controls = new OrbitControls(camera, renderer.domElement);
     cleanup.push(() => controls.dispose());
     controls.enableDamping = true;
+    renderer.domElement.tabIndex=0;
+    renderer.domElement.setAttribute("role","region");
+    renderer.domElement.setAttribute("aria-label","Interactive 3D assembly view");
+    renderer.domElement.setAttribute("aria-describedby","camera-help");
+    const keyboardOrbit=(event:KeyboardEvent)=>{
+      if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","=","-"].includes(event.key))return;
+      event.preventDefault();following=false;
+      const offset=camera.position.clone().sub(controls.target);
+      const spherical=new THREE.Spherical().setFromVector3(offset);
+      if(event.key==="ArrowLeft")spherical.theta-=.15;
+      if(event.key==="ArrowRight")spherical.theta+=.15;
+      if(event.key==="ArrowUp")spherical.phi-=.15;
+      if(event.key==="ArrowDown")spherical.phi+=.15;
+      if(event.key==="+"||event.key==="=")spherical.radius*=.85;
+      if(event.key==="-")spherical.radius*=1.18;
+      spherical.radius=THREE.MathUtils.clamp(spherical.radius,.5,40);
+      spherical.makeSafe();camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(spherical));
+      controls.update();
+    };
+    renderer.domElement.addEventListener("keydown",keyboardOrbit);
+    cleanup.push(()=>renderer.domElement.removeEventListener("keydown",keyboardOrbit));
     let lastFocus="",lastRevision=-1,following=false;
     const stopFocus=()=>{following=false;};
     controls.addEventListener("start",stopFocus);

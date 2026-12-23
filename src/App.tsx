@@ -48,12 +48,15 @@ export default function App() {
         <p>PC assembly lab · schematic prototype</p>
       </header>
       <div className="layout">
+        <div className="viewport">
         <div className="scene" ref={host}>
           {sceneError && (
             <p role="alert">3D rendering unavailable: {sceneError}</p>
           )}
         </div>
-        <aside>
+        <p className="camera-help" id="camera-help">Drag or swipe to orbit; scroll or pinch to zoom. Keyboard: focus the 3D view, use arrow keys to orbit and + / - to zoom.</p>
+        </div>
+        <aside aria-label="Assembly controls">
           <h2>{active === steps.length ? "Assembly complete" : steps[active]}</h2>
           <p>
             {active === steps.length
@@ -67,7 +70,7 @@ export default function App() {
           <label className="option"><input type="checkbox" checked={autoFocus} onChange={e=>setAutoFocus(e.target.checked)}/> Auto focus</label>
           <label className="option"><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> Reduced motion</label>
           <button onClick={()=>{focusRequest.current++;cameraOptions.current={...cameraOptions.current,revision:focusRequest.current};}}>Focus current step</button>
-          <progress max={steps.length} value={count} />
+          <progress aria-label="Assembly progress" max={steps.length} value={count} />
           <p>
             {count} / {steps.length} steps
           </p>
@@ -84,8 +87,8 @@ export default function App() {
           <p role="status" aria-live="polite">{busy ? phase==="resetting"?"Resetting…":phase==="installing"?"Installing…":"Removing…" : "Ready"}</p>
           <ol>
             {steps.map((s, i) => (
-              <li key={s}>
-                {i < count ? "✓ " : ""}
+              <li key={s} aria-current={i===active?"step":undefined}>
+                {i < count ? <><span aria-hidden="true">✓ </span><span className="sr-only">Installed: </span></> : ""}
                 {s}
               </li>
             ))}
