@@ -16,6 +16,8 @@ export function mountScene(
   inspect?: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => void,
   onSettled?: (count:number)=>void,
   getCameraOptions?:()=>{step:number;enabled:boolean;reduced:boolean;revision:number},
+  getManual?:()=>{enabled:boolean;snap?:boolean;placement:{x:number;z:number;rotation:number}},
+  onDrag?:(x:number,z:number)=>void,
 ): () => void {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#111827");
@@ -132,6 +134,35 @@ export function mountScene(
       m.name = "assembly-part-"+i;
       return m;
     });
+    const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(),hit=new THREE.Vector3();
+    let drag:{id:number;start:THREE.Vector3;x:number;z:number}|null=null;
+    const cast=(e:PointerEvent)=>{
+      const r=renderer.domElement.getBoundingClientRect();
+      pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+      ray.setFromCamera(pointer,camera);
+    };
+    const down=(e:PointerEvent)=>{
+      const manual=getManual?.(),part=parts[getTarget()];
+      if(!manual?.enabled||!part||e.button!==0)return;
+      cast(e);
+      if(!ray.intersectObject(part,true).length)return;
+      plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0,1,0),part.getWorldPosition(new THREE.Vector3()));
+      if(!ray.ray.intersectPlane(plane,hit))return;
+      e.stopImmediatePropagation();e.preventDefault();following=false;controls.enabled=false;
+      drag={id:e.pointerId,start:hit.clone(),x:manual.placement.x,z:manual.placement.z};
+      renderer.domElement.setPointerCapture(e.pointerId);
+    };
+    const move=(e:PointerEvent)=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      cast(e);if(ray.ray.intersectPlane(plane,hit)){
+        const clamp=(v:number)=>Math.round(THREE.MathUtils.clamp(v,-60,60));
+        onDrag?.(clamp(drag.x+(hit.x-drag.start.x)*100),clamp(drag.z+(hit.z-drag.start.z)*100));
+      }
+    };
+    const up=(e:PointerEvent)=>{if(drag?.id===e.pointerId){drag=null;controls.enabled=true;}};
+    const canvas=renderer.domElement;
+    canvas.addEventListener("pointerdown",down,true);canvas.addEventListener("pointermove",move);canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",up);canvas.addEventListener("lostpointercapture",up);
+    cleanup.push(()=>{canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move);canvas.removeEventListener("pointerup",up);canvas.removeEventListener("pointercancel",up);canvas.removeEventListener("lostpointercapture",up);});
     const resize = () => {
       const width = Math.max(1, el.clientWidth),
         height = Math.max(1, el.clientHeight);
@@ -151,12 +182,13 @@ export function mountScene(
       const now=performance.now();
       const options=getCameraOptions?.();
       const elapsed=options?.reduced?10000:Math.max(0,now-previousFrameTime);
+      const motionElapsed=getManual?.().snap?10000:elapsed;
       previousFrameTime=now;
       const target=getTarget();
       let settled=true;
       const advancePose=(i:number,duration:number)=>{
         const goal=i<target?1:0;
-        progress[i]+=Math.sign(goal-progress[i])*Math.min(Math.abs(goal-progress[i]),elapsed/duration);
+        progress[i]+=Math.sign(goal-progress[i])*Math.min(Math.abs(goal-progress[i]),motionElapsed/duration);
         if(progress[i]!==goal)settled=false;
         return progress[i];
       };
@@ -170,7 +202,7 @@ export function mountScene(
         }
         if(i===0) {
           const goal=target>0?1:0;
-          cpuProgress += Math.sign(goal-cpuProgress)*Math.min(Math.abs(goal-cpuProgress),elapsed/1100);
+          cpuProgress += Math.sign(goal-cpuProgress)*Math.min(Math.abs(goal-cpuProgress),motionElapsed/1100);
           if(cpuProgress!==goal)settled=false;
           const pose=cpuPose(cpuProgress);
           const [x,,z]=vectorToUnits(motherboardLayout.socket);
@@ -181,6 +213,7 @@ export function mountScene(
           return;
         }
         const p = positions[i];
+        m.position.x=p[0];m.position.z=p[2];
         if(i>=1&&i<=3){
           const q=advancePose(i,INSTALL_DURATION);
           m.visible=i<=target||q>0;
@@ -201,6 +234,22 @@ export function mountScene(
         m.position.set(p[0]+pose.x,p[1]+pose.y,p[2]+pose.z);
         m.visible=i<=target||q>0;
       });
+      // Preview only the active uninstalled part. Restore canonical transforms each frame.
+      for(const part of parts)part.rotation.y=0;
+      const manual=getManual?.();
+      if(manual?.enabled&&parts[target]){
+        const part=parts[target],p=manual.placement;
+        if(target===4)part.position.set(0,.65,0);
+        else if(target===0)part.position.set(-.35,.715,-.82);
+        else {const anchor=positions[target];part.position.set(anchor[0],anchor[1]+.35,anchor[2]);}
+        part.position.x+=p.x/100;part.position.z+=p.z/100;part.rotation.y=p.rotation*Math.PI/180;
+        if(target===1){
+          // RAM group origin is the board origin; rotate around the DIMM pair instead.
+          const center=new THREE.Vector3(.51,0,-.74);
+          part.position.add(center.clone().sub(center.applyAxisAngle(new THREE.Vector3(0,1,0),part.rotation.y)));
+        }
+        part.visible=true;
+      }
       if(options){
         const key=options.step+":"+options.enabled+":"+camera.aspect.toFixed(3);
         const requested=options.revision!==lastRevision;

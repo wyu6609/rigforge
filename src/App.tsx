@@ -1,3 +1,4 @@
+import {initialPlacement,checkPlacement,type Placement} from "./assembly/placement.mjs";
 import {Completion} from "./assembly/Completion";
 import {guidance} from "./assembly/guidance";
 import { useState, useEffect, useRef } from "react";
@@ -11,6 +12,11 @@ export default function App() {
   const {count,phase}=assembly;
   const busy=phase!=="idle";
   const active=phase==="installing"?count-1:count;
+  const [manual,setManual]=useState(false);
+  const [placement,setPlacement]=useState<Placement>(initialPlacement);
+  const manualRef=useRef({enabled:false,snap:false,placement:initialPlacement});
+  manualRef.current={enabled:manual&&!busy&&count<steps.length,snap:manual&&phase==="installing",placement};
+  const feedback=checkPlacement(placement);
   const [autoFocus,setAutoFocus]=useState(true);
   const [reduced,setReduced]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const focusRequest=useRef(0);
@@ -24,7 +30,7 @@ export default function App() {
   },[]);
   const dispatch=(event:AssemblyEvent)=>{
     const next=transition(current.current,event);
-    if(next!==current.current){current.current=next;setAssembly(next);}
+    if(next!==current.current){current.current=next;setAssembly(next);if(event.type!=="settled")setPlacement(initialPlacement);}
   };
   const [sceneError, setSceneError] = useState<string | null>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -34,7 +40,7 @@ export default function App() {
     try {
       return mountScene(el, () => current.current.count, undefined, (count) => {
         if(current.current.count===count) dispatch({type:"settled",revision:current.current.revision});
-      }, () => cameraOptions.current);
+      }, () => cameraOptions.current, () => manualRef.current, (x,z)=>setPlacement(p=>({...p,x,z})));
     } catch (error) {
       setSceneError(
         error instanceof Error ? error.message : "Unable to initialize WebGL",
@@ -75,7 +81,7 @@ export default function App() {
             {count} / {steps.length} steps
           </p>
           <button
-            disabled={busy || !!sceneError || count === steps.length}
+            disabled={manual || busy || !!sceneError || count === steps.length}
             onClick={() => dispatch({type:"next"})}
           >
             Assemble next
@@ -85,6 +91,15 @@ export default function App() {
           </button>
           <button disabled={!!sceneError || count===0} onClick={() => dispatch({type:"reset"})}>Reset</button>
           <p role="status" aria-live="polite">{sceneError ? "3D unavailable" : busy ? phase==="resetting"?"Resetting…":phase==="installing"?"Installing…":"Removing…" : "Ready"}</p>
+          <label className="option"><input type="checkbox" checked={manual} disabled={busy||!!sceneError} onChange={e=>{setManual(e.target.checked);setPlacement(initialPlacement);}}/> Manual placement</label>
+          {manual&&count<steps.length&&<section aria-label="Manual placement controls" className="manual-controls">
+            <p>Drag the active component or adjust its offsets. Rotate to match the mounting orientation, then snap into place.</p>
+            <label>X offset (mm): {placement.x}<input type="range" min="-60" max="60" step="1" value={placement.x} disabled={busy} onChange={e=>setPlacement(p=>({...p,x:Number(e.target.value)}))}/></label>
+            <label>Z offset (mm): {placement.z}<input type="range" min="-60" max="60" step="1" value={placement.z} disabled={busy} onChange={e=>setPlacement(p=>({...p,z:Number(e.target.value)}))}/></label>
+            <button disabled={busy} onClick={()=>setPlacement(p=>({...p,rotation:(p.rotation+90)%360}))}>Rotate 90° ({placement.rotation}°)</button>
+            <p aria-live="polite">{feedback}</p>
+            <button disabled={busy||!!sceneError} onClick={()=>{if(checkPlacement(placement).startsWith("Aligned"))dispatch({type:"next"});}}>Snap component</button>
+          </section>}
           <ol>
             {steps.map((s, i) => (
               <li key={s} aria-current={i===active?"step":undefined}>

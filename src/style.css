@@ -18,3 +18,5 @@ li[aria-current="step"]{font-weight:700;color:#93c5fd}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr)}.scene{height:clamp(260px,45svh,440px);min-height:260px}aside,.completion{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.manual-controls{border-top:1px solid #334155;padding-top:12px}.manual-controls label{display:block;margin:12px 0}.manual-controls input[type=range]{display:block;width:100%;min-height:44px}
