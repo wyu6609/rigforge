@@ -1,3 +1,4 @@
+import {Compatibility} from "./assembly/CompatibilityPanel";
 import {initialPlacement,checkPlacement,type Placement} from "./assembly/placement.mjs";
 import {Completion} from "./assembly/Completion";
 import {guidance} from "./assembly/guidance";
@@ -111,6 +112,7 @@ export default function App() {
           <small>Placeholder geometry; not an installation guide yet.</small>
         </aside>
         {!busy && count===steps.length && <Completion/>}
+        <Compatibility/>
       </div>
     </main>
   );
