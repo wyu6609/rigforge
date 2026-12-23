@@ -1,0 +1,4 @@
+# CPU retention MVP
+Catalog footprint 37.5 x 45 mm; schematic contact pads, markings, keyed notches and matching socket keys. Retention bracket opens before descent and closes before lever locks. Reversible elapsed-time sequence (1100 ms). Shared motherboard anchor. Seven controlled pose screenshots; integration tests exercise actual animation. Local validation: 5 unit, 9 browser, build and diff check passed. Exact notch dimensions, retention force, collision sweep and manufacturer CAD accuracy are not verified. Reference: Intel Core i7-13700K product specifications and ASUS TUF Z790-PLUS WIFI D4 documentation (catalog sources).
+
+CI follow-up: elapsed-time exponential interpolation for motherboard and remaining components; isolated 640x480 capture page with render-state synchronization. Local two-worker regression: 9/9 browser, 5/5 unit, build and diff check passed.

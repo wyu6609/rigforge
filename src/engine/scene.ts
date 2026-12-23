@@ -1,3 +1,5 @@
+import { motherboardLayout, vectorToUnits } from "../data/catalog";
+import { createCpu, createRetention, cpuPose } from "./models/cpu";
 import { createMotherboard } from "./models/motherboard";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -56,6 +58,9 @@ export function mountScene(
     board.position.y = 0.65;
     board.userData.role = "motherboard";
     scene.add(board);
+    const retention=createRetention(box); retention.root.position.set(...vectorToUnits(motherboardLayout.socket)); board.add(retention.root);
+    let cpuProgress=0;
+    let previousFrameTime=performance.now();
     const dims = [
       [0.55, 0.1, 0.55],
       [0.12, 0.5, 1.1],
@@ -75,7 +80,7 @@ export function mountScene(
       [0, 0.65, 1],
     ];
     const parts = dims.map((d, i) => {
-      const m = i === 4 ? board : box(
+      const m = i === 4 ? board : i === 0 ? createCpu(box,g=>geo.push(g)) : box(
         d[0],
         d[1],
         d[2],
@@ -109,16 +114,31 @@ export function mountScene(
     const loop = () => {
       if (disposed) return;
       frame = requestAnimationFrame(loop);
+      const now=performance.now();
+      const elapsed=Math.max(0,now-previousFrameTime);
+      const blend=1-Math.exp(-elapsed/180);
+      previousFrameTime=now;
       parts.forEach((m, i) => {
         if (i === 4) {
           // Single board is the workbench until motherboard step; then lower into chassis.
           const destination = getTarget() > 4 ? .22 : .65;
-          m.position.y += (destination - m.position.y)*.075;
+          m.position.y += (destination - m.position.y)*blend;
+          return;
+        }
+        if(i===0) {
+          const goal=getTarget()>0?1:0;
+          cpuProgress += Math.sign(goal-cpuProgress)*Math.min(Math.abs(goal-cpuProgress),elapsed/1100);
+          const pose=cpuPose(cpuProgress);
+          const [x,,z]=vectorToUnits(motherboardLayout.socket);
+          m.position.set(x,pose.height,z);
+          m.visible=true;
+          retention.bracket.rotation.x=pose.bracket;
+          retention.lever.rotation.x=pose.lever;
           return;
         }
         const p = positions[i];
         m.position.y +=
-          (p[1] + (i < getTarget() ? 0 : 4 + i * 0.15) - m.position.y) * 0.075;
+          (p[1] + (i < getTarget() ? 0 : 4 + i * 0.15) - m.position.y) * blend;
         m.visible = i <= getTarget();
       });
       controls.update();
