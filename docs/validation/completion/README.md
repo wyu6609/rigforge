@@ -1,0 +1,2 @@
+# Completion and wiring overview
+Completion appears only at settled step seven and disappears on reverse or reset. Static SVG and text describe conceptual PSU, board, GPU, fan and front-panel connections. No interactive wiring, pinouts, electrical validation or POST. Desktop and mobile evidence captured; desktop layout expanded after visual review. Full local suite 8 unit / 24 browser passed before layout refinement; targeted completion test and build passed after refinement.
