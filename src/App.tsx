@@ -1,3 +1,4 @@
+import {Completion} from "./assembly/Completion";
 import {guidance} from "./assembly/guidance";
 import { useState, useEffect, useRef } from "react";
 import { mountScene } from "./engine/scene";
@@ -91,6 +92,7 @@ export default function App() {
           </ol>
           <small>Placeholder geometry; not an installation guide yet.</small>
         </aside>
+        {!busy && count===steps.length && <Completion/>}
       </div>
     </main>
   );
