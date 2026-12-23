@@ -116,12 +116,13 @@ export function mountScene(
       frame = requestAnimationFrame(loop);
       const now=performance.now();
       const elapsed=Math.max(0,now-previousFrameTime);
+      const blend=1-Math.exp(-elapsed/180);
       previousFrameTime=now;
       parts.forEach((m, i) => {
         if (i === 4) {
           // Single board is the workbench until motherboard step; then lower into chassis.
           const destination = getTarget() > 4 ? .22 : .65;
-          m.position.y += (destination - m.position.y)*.075;
+          m.position.y += (destination - m.position.y)*blend;
           return;
         }
         if(i===0) {
@@ -137,7 +138,7 @@ export function mountScene(
         }
         const p = positions[i];
         m.position.y +=
-          (p[1] + (i < getTarget() ? 0 : 4 + i * 0.15) - m.position.y) * 0.075;
+          (p[1] + (i < getTarget() ? 0 : 4 + i * 0.15) - m.position.y) * blend;
         m.visible = i <= getTarget();
       });
       controls.update();

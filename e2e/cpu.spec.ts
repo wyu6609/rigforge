@@ -29,19 +29,22 @@ test('CPU assembly reset and shared motherboard anchor',async({page})=>{
 });
 
 test('capture CPU mechanical poses',async({page})=>{
- await page.goto('/');
+ await page.setViewportSize({width:640,height:480});
+ await page.route('**/cpu-capture.html',r=>r.fulfill({contentType:'text/html',body:'<html><body></body></html>'}));
+ await page.goto('/cpu-capture.html');
  await page.evaluate(async()=>{
  const path='/src/engine/scene.ts';const {mountScene}=await import(/* @vite-ignore */ path);
  const model='/src/engine/models/cpu.ts';const {cpuPose}=await import(/* @vite-ignore */ model);
  const host=document.createElement('div');host.id='cpu-reference';host.style.cssText='position:fixed;inset:0;z-index:999';document.body.append(host);
- mountScene(host,()=>0,(scene:any,camera:any)=>{
+ const dispose=mountScene(host,()=>0,(scene:any,camera:any)=>{
  const board=scene.getObjectByName('ASUS TUF Z790 motherboard');const cpu=board.getObjectByName('assembly-part-0');const ret=board.getObjectByName('CPU retention mechanism');
  const p=cpuPose(Number(host.dataset.progress==="empty"?0:host.dataset.progress||0));cpu.position.y=p.height;cpu.visible=host.dataset.progress!=='empty';ret.getObjectByName('retention bracket').rotation.x=p.bracket;ret.getObjectByName('retention lever').rotation.x=p.lever;
- camera.position.set(.9,1.8,.8);camera.lookAt(-.35,.75,-.82);
+ camera.position.set(.9,1.8,.8);camera.lookAt(-.35,.75,-.82);host.dataset.rendered=host.dataset.progress||'';
  });
+ window.addEventListener('pagehide',dispose,{once:true});
  });
  const host=page.locator('#cpu-reference');
  for(const [name,p] of [['empty','empty'],['released','.15'],['open','.35'],['aligned','.4'],['seated','.65'],['closed','.85'],['locked','1']]){
- await host.evaluate((el,v)=>el.dataset.progress=v,p);await page.waitForTimeout(250);await host.screenshot({path:'test-results/cpu-'+name+'.png'});
+ await host.evaluate((el,v)=>el.dataset.progress=v,p);await expect(host).toHaveAttribute('data-rendered',p);await host.screenshot({path:'test-results/cpu-'+name+'.png'});
  }
 });
