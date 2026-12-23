@@ -1,3 +1,4 @@
+import {focusPose} from "./focus";
 import {INSTALL_DURATION,memoryPose,ssdPose,coolerPose,CHASSIS_INSTALL_DURATION,boardPose,psuPose,gpuPose} from "./installation";
 import {createChassis,createPsu,BOARD_SEATED_Y,PSU_ANCHOR} from "./models/chassis";
 import { createGpu } from "./models/gpu";
@@ -14,6 +15,7 @@ export function mountScene(
   getTarget: () => number,
   inspect?: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => void,
   onSettled?: (count:number)=>void,
+  getCameraOptions?:()=>{step:number;enabled:boolean;reduced:boolean;revision:number},
 ): () => void {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#111827");
@@ -41,6 +43,10 @@ export function mountScene(
     const controls = new OrbitControls(camera, renderer.domElement);
     cleanup.push(() => controls.dispose());
     controls.enableDamping = true;
+    let lastFocus="",lastRevision=-1,following=false;
+    const stopFocus=()=>{following=false;};
+    controls.addEventListener("start",stopFocus);
+    cleanup.push(()=>controls.removeEventListener("start",stopFocus));
     scene.add(new THREE.HemisphereLight(0xffffff, 0x475569, 2));
     const light = new THREE.DirectionalLight(0xffffff, 3);
     light.position.set(4, 8, 5);
@@ -122,7 +128,8 @@ export function mountScene(
       if (disposed) return;
       frame = requestAnimationFrame(loop);
       const now=performance.now();
-      const elapsed=Math.max(0,now-previousFrameTime);
+      const options=getCameraOptions?.();
+      const elapsed=options?.reduced?10000:Math.max(0,now-previousFrameTime);
       previousFrameTime=now;
       const target=getTarget();
       let settled=true;
@@ -173,6 +180,20 @@ export function mountScene(
         m.position.set(p[0]+pose.x,p[1]+pose.y,p[2]+pose.z);
         m.visible=i<=target||q>0;
       });
+      if(options){
+        const key=options.step+":"+options.enabled+":"+camera.aspect.toFixed(3);
+        const requested=options.revision!==lastRevision;
+        if((key!==lastFocus&&options.enabled)||requested)following=true;
+        if(!options.enabled&&!requested&&key!==lastFocus)following=false;
+        lastFocus=key;lastRevision=options.revision;
+        if(following){
+          const pose=focusPose(options.step,board.position.y,camera.aspect);
+          const t=new THREE.Vector3(...pose.target),p=new THREE.Vector3(...pose.position);
+          const blend=options.reduced?1:1-Math.exp(-elapsed/180);
+          controls.target.lerp(t,blend);camera.position.lerp(p,blend);
+          if(camera.position.distanceTo(p)<.005&&controls.target.distanceTo(t)<.005){camera.position.copy(p);controls.target.copy(t);following=false;}
+        }
+      }
       controls.update();
       inspect?.(scene, camera);
       renderer.render(scene, camera);
