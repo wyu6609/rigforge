@@ -1,0 +1,2 @@
+# Generic chassis and PSU MVP
+Open horizontal ATX frame, nine standoffs shared with motherboard anchors, seven schematic expansion rails, PSU bay and four case fans. Generic PSU and chassis dimensions are estimates; no exact retail SKU, fit certification, airflow simulation or collision sweep. Tray extended to contain PSU and front fan mounting rails added after visual review. 5 unit / 13 browser tests, build and diff check passed. Installed screenshot inspected.
