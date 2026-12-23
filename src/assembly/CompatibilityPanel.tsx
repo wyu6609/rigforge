@@ -1,7 +1,7 @@
-import {useState} from 'react';
+import type {Dispatch,SetStateAction} from 'react';
 import {referenceBuild,evaluateCompatibility,type Build} from './compatibility.mjs';
-export function Compatibility(){
- const [b,set]=useState<Build>({...referenceBuild});
+export function Compatibility({b,set}:{b:Build;set:Dispatch<SetStateAction<Build>>}){
+
  const result=evaluateCompatibility(b);
  const update=<K extends keyof Build>(key:K,value:Build[K])=>set(prev=>({...prev,[key]:value}));
  return <section className="compatibility" aria-label="Hardware compatibility">

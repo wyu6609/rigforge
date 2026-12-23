@@ -8,7 +8,7 @@ const connections=[
 export function Completion(){
  return <section className="completion" aria-label="Completed build overview">
  <h3>Hardware assembly complete</h3>
- <p>All seven modeled components are installed. Wiring and power-on are not simulated.</p>
+ <p>All seven modeled components are installed. Use the interactive diagnostics below to simulate wiring and power-on.</p>
  <h3>Wiring overview</h3>
  <p><strong>Noninteractive schematic</strong> · Conceptual connections only.</p>
  <svg viewBox="0 0 260 180" role="img" aria-label="Conceptual wiring: PSU to motherboard and GPU; motherboard to fans and front panel">
@@ -17,6 +17,6 @@ export function Completion(){
  <g fill="#e2e8f0" fontSize="11" textAnchor="middle"><text x="36" y="34">PSU</text><text x="130" y="89">Motherboard</text><text x="221" y="89">GPU</text><text x="65" y="164">Fans</text><text x="195" y="164">Front panel</text></g>
  </svg>
  <dl>{connections.map(([name,purpose])=><div key={name}><dt>{name}</dt><dd>{purpose}</dd></div>)}</dl>
- <small>M.2 storage and RAM connect directly to the board. Cable types, pinouts and routing depend on the actual hardware. No POST or electrical validation is performed.</small>
+ <small>M.2 storage and RAM connect directly to the board. Cable types, pinouts and routing depend on the actual hardware. No real POST or electrical validation is performed.</small>
  </section>;
 }
