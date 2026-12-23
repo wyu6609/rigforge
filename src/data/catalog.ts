@@ -116,7 +116,7 @@ export const catalog = [
   },
   {
     id: "gpu",
-    name: "NVIDIA RTX 5080",
+    name: "NVIDIA RTX 5080 (generic placeholder)",
     dimensionsMm: [null, null, null],
     status: "unknown",
     source: null,

@@ -1,3 +1,4 @@
+import { createGpu } from "./models/gpu";
 import { createCooler, COOLER_CONTACT_Y } from "./models/cooler";
 import { createMemory, createSsd } from "./models/memory";
 import { motherboardLayout, vectorToUnits, mmToUnits } from "../data/catalog";
@@ -79,10 +80,10 @@ export function mountScene(
       [mmToUnits(motherboardLayout.socket[0]), COOLER_CONTACT_Y, mmToUnits(motherboardLayout.socket[2])],
       [0, 0.2, 0],
       [-1.5, 0.5, -1],
-      [0, 0.65, 1],
+      [mmToUnits(motherboardLayout.pcie[0][0]), .09, mmToUnits(motherboardLayout.pcie[0][2])],
     ];
     const parts = dims.map((d, i) => {
-      const m = i === 4 ? board : i === 0 ? createCpu(box,g=>geo.push(g)) : i===1 ? createMemory(box) : i===2 ? createSsd(box,g=>geo.push(g)) : i===3 ? createCooler(box,g=>geo.push(g)) : box(
+      const m = i === 4 ? board : i === 0 ? createCpu(box,g=>geo.push(g)) : i===1 ? createMemory(box) : i===2 ? createSsd(box,g=>geo.push(g)) : i===3 ? createCooler(box,g=>geo.push(g)) : i===6 ? createGpu(box,g=>geo.push(g)) : box(
         d[0],
         d[1],
         d[2],
@@ -96,7 +97,7 @@ export function mountScene(
         positions[i][1] + 4 + i * 0.15,
         positions[i][2],
       );
-      if(i<4) board.add(m); else scene.add(m);
+      if(i<4||i===6) board.add(m); else scene.add(m);
       m.name = "assembly-part-"+i;
       return m;
     });
