@@ -1,5 +1,6 @@
 import {referenceBuild,type Build} from './assembly/compatibility.mjs';
 import {PostPanel} from './assembly/PostPanel';
+import {SystemPanel} from './assembly/SystemPanel';
 import {Compatibility} from "./assembly/CompatibilityPanel";
 import {initialPlacement,checkPlacement,type Placement} from "./assembly/placement.mjs";
 import {Completion} from "./assembly/Completion";
@@ -54,7 +55,7 @@ export default function App() {
     <main>
       <header>
         <h1>RigForge</h1>
-        <p>PC assembly lab · schematic prototype</p>
+        <p>PC assembly lab Â· schematic prototype</p>
       </header>
       <div className="layout">
         <div className="viewport">
@@ -93,27 +94,27 @@ export default function App() {
             Disassemble
           </button>
           <button disabled={!!sceneError || count===0} onClick={() => dispatch({type:"reset"})}>Reset</button>
-          <p role="status" aria-live="polite">{sceneError ? "3D unavailable" : busy ? phase==="resetting"?"Resetting…":phase==="installing"?"Installing…":"Removing…" : "Ready"}</p>
+          <p role="status" aria-live="polite">{sceneError ? "3D unavailable" : busy ? phase==="resetting"?"Resettingâ€¦":phase==="installing"?"Installingâ€¦":"Removingâ€¦" : "Ready"}</p>
           <label className="option"><input type="checkbox" checked={manual} disabled={busy||!!sceneError} onChange={e=>{setManual(e.target.checked);setPlacement(initialPlacement);}}/> Manual placement</label>
           {manual&&count<steps.length&&<section aria-label="Manual placement controls" className="manual-controls">
             <p>Drag the active component or adjust its offsets. Rotate to match the mounting orientation, then snap into place.</p>
             <label>X offset (mm): {placement.x}<input type="range" min="-60" max="60" step="1" value={placement.x} disabled={busy} onChange={e=>setPlacement(p=>({...p,x:Number(e.target.value)}))}/></label>
             <label>Z offset (mm): {placement.z}<input type="range" min="-60" max="60" step="1" value={placement.z} disabled={busy} onChange={e=>setPlacement(p=>({...p,z:Number(e.target.value)}))}/></label>
-            <button disabled={busy} onClick={()=>setPlacement(p=>({...p,rotation:(p.rotation+90)%360}))}>Rotate 90° ({placement.rotation}°)</button>
+            <button disabled={busy} onClick={()=>setPlacement(p=>({...p,rotation:(p.rotation+90)%360}))}>Rotate 90Â° ({placement.rotation}Â°)</button>
             <p aria-live="polite">{feedback}</p>
             <button disabled={busy||!!sceneError} onClick={()=>{if(checkPlacement(placement).startsWith("Aligned"))dispatch({type:"next"});}}>Snap component</button>
           </section>}
           <ol>
             {steps.map((s, i) => (
               <li key={s} aria-current={i===active?"step":undefined}>
-                {i < count ? <><span aria-hidden="true">✓ </span><span className="sr-only">Installed: </span></> : ""}
+                {i < count ? <><span aria-hidden="true">âœ“ </span><span className="sr-only">Installed: </span></> : ""}
                 {s}
               </li>
             ))}
           </ol>
           <small>Placeholder geometry; not an installation guide yet.</small>
         </aside>
-        {!busy && count===steps.length && <><Completion/><div className="completion"><PostPanel build={build}/></div></>}
+        {!busy && count===steps.length && <><Completion/><div className="completion"><PostPanel build={build}/></div><SystemPanel build={build} hardware={hardware} postStatus="Use simulated POST diagnostics above"/></>}
         <Compatibility b={build} set={setBuild}/>
       </div>
     </main>

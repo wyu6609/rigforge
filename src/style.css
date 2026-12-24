@@ -24,3 +24,13 @@ li[aria-current="step"]{font-weight:700;color:#93c5fd}
 .compat-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .compat-fields label{display:grid;gap:4px}
 .compat-fields input,.compat-fields select{min-width:0;min-height:44px;background:#0f172a;color:#e2e8f0;border:1px solid #64748b;border-radius:6px;padding:8px;font:inherit}
+
+.system-simulation{grid-column:1/-1;background:#172033;border:1px solid #334155;border-radius:12px;padding:20px;min-width:0}
+.system-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.system-card{background:#0f172a;border:1px solid #475569;border-radius:10px;padding:16px;min-width:0}
+.system-card h3{margin-top:0}.system-card label:not(.option){display:grid;gap:6px;margin:12px 0}
+.system-card input[type=range]{width:100%;min-height:36px;accent-color:#60a5fa}
+.system-card select{min-height:42px;background:#0b1220;color:#e2e8f0;border:1px solid #64748b;border-radius:6px;padding:8px}
+.system-card dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #334155;padding:5px 0}
+.system-card dd{margin:0;text-align:right}.thermal-readings{border-left:3px solid #60a5fa;padding-left:12px}
+@media(max-width:700px){.system-simulation{padding:12px}.system-card{padding:12px}}
